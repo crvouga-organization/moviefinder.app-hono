@@ -1,4 +1,4 @@
-import type { Pool, PoolClient } from '@neondatabase/serverless'
+import type { Pool, PoolClient } from 'pg'
 import {
   APP_SCHEMA,
   SET_APP_SEARCH_PATH,

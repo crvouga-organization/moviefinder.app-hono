@@ -1,23 +1,17 @@
 import { betterAuth } from 'better-auth'
 import { phoneNumber } from 'better-auth/plugins'
 import { createAuthDatabase } from '../db'
-import { getRuntimeEnv, requireRuntimeEnv } from '../runtime-env'
+import { authOrigin, requireRuntimeEnv } from '../runtime-env'
 import { checkVerification, startVerification } from '../twilio/verify'
 
-const LOCAL_DEV_URL = 'http://localhost:8787'
-
 function createAuth() {
-  const baseURL = getRuntimeEnv('BETTER_AUTH_URL') ?? LOCAL_DEV_URL
+  const baseURL = authOrigin()
 
   return betterAuth({
     database: createAuthDatabase(),
     secret: requireRuntimeEnv('BETTER_AUTH_SECRET'),
     baseURL,
-    trustedOrigins: [
-      'https://www.moviefinder.app',
-      'https://moviefinder.app',
-      LOCAL_DEV_URL,
-    ],
+    trustedOrigins: [baseURL],
     plugins: [
       phoneNumber({
         // Twilio Verify generates and sends the OTP; the `code` Better Auth would
@@ -32,8 +26,7 @@ function createAuth() {
           return status === 'approved'
         },
         signUpOnVerification: {
-          getTempEmail: (to) =>
-            `${to.replace(/[^0-9]/g, '')}@phone.moviefinder.app`,
+          getTempEmail: (to) => `${to.replace(/[^0-9]/g, '')}@phone.invalid`,
         },
       }),
     ],

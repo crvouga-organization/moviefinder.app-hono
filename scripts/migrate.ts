@@ -1,21 +1,9 @@
-/**
- * Apply idempotent schema migrations to Neon Postgres.
- * Run locally via `bun run migrate` or in CI before deploy.
- */
-import { Pool, neonConfig } from '@neondatabase/serverless'
+/** Explicit local task. Review the target database before running it. */
+import { Pool } from 'pg'
 import { qualify } from '../src/db/schema'
+import { requireRuntimeEnv } from '../src/runtime-env'
 import { registerAuthSchema } from './db-migrate/auth-schema'
 import { DatabaseMigration } from './db-migrate/database-migration'
-
-neonConfig.webSocketConstructor = WebSocket
-
-function requireEnv(name: string): string {
-  const value = process.env[name]
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`)
-  }
-  return value
-}
 
 const MEDIA_VIEW_SELECT = `
 SELECT
@@ -47,7 +35,7 @@ WHERE e.namespace = 'tmdb'
   AND e.entity_type IN ('movie', 'tv')
 `
 
-const pool = new Pool({ connectionString: requireEnv('DATABASE_URL') })
+const pool = new Pool({ connectionString: requireRuntimeEnv('DATABASE_URL') })
 
 try {
   const m = new DatabaseMigration()

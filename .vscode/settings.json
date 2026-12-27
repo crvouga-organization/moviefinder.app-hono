@@ -11,8 +11,7 @@
     "kysely",
     "moviefinder",
     "neondatabase",
-    "TMDB",
-    "wrangler"
+    "TMDB"
   ],
   "editor.formatOnSave": true,
   "editor.formatOnPaste": true,

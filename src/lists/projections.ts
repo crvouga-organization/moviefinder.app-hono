@@ -1,4 +1,4 @@
-import type { PoolClient } from '@neondatabase/serverless'
+import type { PoolClient } from 'pg'
 import { clientQuery, withTransaction } from '../db'
 import { LIST_NAMESPACE, MediaListEvent, type StoredEvent } from './domain'
 
