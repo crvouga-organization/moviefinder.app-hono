@@ -1,29 +1,24 @@
-type EnvRecord = Record<string, string | undefined>
-
-let current: EnvRecord =
-  typeof process !== 'undefined' && process.env
-    ? (process.env as EnvRecord)
-    : {}
-
-/** Merge per-request env overrides (e.g. test doubles) into the process environment. */
-export function setRuntimeEnv(env: EnvRecord): void {
-  const merged: EnvRecord = { ...current }
-  for (const [key, value] of Object.entries(env)) {
-    if (typeof value === 'string') merged[key] = value
-  }
-  current = merged
-}
-
-export function getRuntimeEnv(name: string): string | undefined {
-  return current[name]
-}
-
 export function requireRuntimeEnv(name: string): string {
-  const value = current[name]
-  if (!value) {
-    throw new Error(
-      `Missing required environment variable: ${name} (provide it via Vault)`,
-    )
+  const value = process.env[name]
+  if (!value?.trim()) {
+    throw new Error(`Missing required environment variable: ${name}`)
   }
   return value
+}
+
+export function authOrigin(): string {
+  const url = URL.parse(requireRuntimeEnv('BETTER_AUTH_URL'))
+  if (
+    !url ||
+    !['http:', 'https:'].includes(url.protocol) ||
+    url.hostname.includes('*') ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error('BETTER_AUTH_URL must be a single HTTP or HTTPS origin')
+  }
+  return url.origin
 }

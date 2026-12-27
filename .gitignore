@@ -1,12 +1,12 @@
 node_modules/
 public/styles.css
 public/client.js
-.env
-.dev.vars
-.vault-token
+.env*
+!.env.example
+.dev.vars*
+.*-token
 init-output.json
 .DS_Store
-.wrangler/
 # Bun
 .bun-*
 

@@ -1,12 +1,12 @@
 /**
  * Enforces lowercase kebab-case names for every path segment and file stem
- * under src/, deploy/, and scripts/.
+ * under the application, scripts, tests and workflow directories.
  */
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const ROOT = join(import.meta.dir, '..')
-const SCAN_ROOTS = ['src', 'deploy', 'scripts', '.github'] as const
+const SCAN_ROOTS = ['src', 'scripts', 'tests', '.github'] as const
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 function isKebabCase(name: string): boolean {
@@ -39,7 +39,10 @@ function walk(dir: string, errors: string[]): void {
     }
 
     const dot = entry.lastIndexOf('.')
-    const stem = dot === -1 ? entry : entry.slice(0, dot)
+    const stem = (dot === -1 ? entry : entry.slice(0, dot)).replace(
+      /\.test$/,
+      '',
+    )
     const err = checkSegment(stem, 'file', rel)
     if (err) errors.push(err)
   }

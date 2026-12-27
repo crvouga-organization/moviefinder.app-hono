@@ -1,4 +1,4 @@
-import { getRuntimeEnv } from '../runtime-env'
+import { requireRuntimeEnv } from '../runtime-env'
 
 const TWILIO_VERIFY_BASE = 'https://verify.twilio.com/v2'
 
@@ -9,15 +9,11 @@ interface TwilioCreds {
 }
 
 function getCreds(): TwilioCreds {
-  const accountSid = getRuntimeEnv('TWILIO_ACCOUNT_SID')
-  const authToken = getRuntimeEnv('TWILIO_AUTH_TOKEN')
-  const serviceSid = getRuntimeEnv('TWILIO_SERVICE_SID')
-  if (!accountSid || !authToken || !serviceSid) {
-    throw new Error(
-      'Twilio Verify is not configured (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_SERVICE_SID required via Vault)',
-    )
+  return {
+    accountSid: requireRuntimeEnv('TWILIO_ACCOUNT_SID'),
+    authToken: requireRuntimeEnv('TWILIO_AUTH_TOKEN'),
+    serviceSid: requireRuntimeEnv('TWILIO_SERVICE_SID'),
   }
-  return { accountSid, authToken, serviceSid }
 }
 
 /** Twilio Verify boundary: POST form-encoded with Basic auth. */

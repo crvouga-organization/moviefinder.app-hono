@@ -7,12 +7,13 @@ RUN bun install --frozen-lockfile
 
 FROM base AS build
 COPY --from=install /app/node_modules node_modules
-COPY . .
+COPY package.json tsconfig.json ./
+COPY src ./src
 RUN bun run build
 
 FROM base AS release
 COPY --from=build /app/node_modules node_modules
-COPY --from=build /app/package.json .
+COPY --from=build /app/package.json /app/tsconfig.json ./
 COPY --from=build /app/src src
 COPY --from=build /app/public public
 ENV PORT=8080
